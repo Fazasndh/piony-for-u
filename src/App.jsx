@@ -11,7 +11,9 @@ export default function App() {
   const [started, setStarted] = useState(false)
   const [playId, setPlayId] = useState(0)
   const [done, setDone] = useState(false)
+  const [muted, setMuted] = useState(false)
   const hudRefs = useRef({})
+  const audioRef = useRef(null)
 
   useEffect(() => {
     let active = true
@@ -36,13 +38,29 @@ export default function App() {
     }
   }, [])
 
+  const handleStart = () => {
+    setStarted(true)
+    if (audioRef.current) {
+      audioRef.current.volume = 0.75
+      audioRef.current.play().catch(() => {})
+    }
+  }
+
   const handleReplay = () => {
     setDone(false)
     setPlayId((n) => n + 1)
   }
 
+  const toggleMute = () => {
+    if (!audioRef.current) return
+    audioRef.current.muted = !muted
+    setMuted(!muted)
+  }
+
   return (
     <>
+      <audio ref={audioRef} src="/music.mp3" loop preload="auto" />
+
       <Canvas
         dpr={data?.isMobile ? [1, 1.5] : [1, 2]}
         gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
@@ -63,16 +81,16 @@ export default function App() {
 
       <div className={`intro-screen ${started ? 'hide' : ''}`}>
         <div className="intro-card">
-          <span className="intro-sub">Special Untukmu Naa</span>
-          <h1 className="intro-title">A Bloom for You</h1>
+          <span className="intro-sub">ESPECIALLY FOR YOU, SABRINA</span>
+          <h1 className="intro-title">See Your Flower</h1>
           <p className="intro-desc">
-            Dirangkai dalam 117 bahasa.
+            Made of words i wish i could say to you in person.
           </p>
           <button
             type="button"
             className="intro-btn"
             disabled={!data}
-            onClick={() => setStarted(true)}
+            onClick={handleStart}
           >
             {data ? 'Mulai' : 'Menyiapkan bunga...'}
           </button>
@@ -122,6 +140,9 @@ export default function App() {
                     ↻ Replay
                   </button>
                 )}
+                <button type="button" className="hud-replay" onClick={toggleMute}>
+                  {muted ? '🔇' : '🔊'}
+                </button>
                 <span ref={(el) => (hudRefs.current.timer = el)}>00:00</span>
               </div>
             </div>
