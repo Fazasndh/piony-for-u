@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
+import { Analytics } from '@vercel/analytics/react'
 import languages from './utils/languageData.json'
 import { loadFonts } from './utils/fonts'
 import { buildAtlas } from './utils/textAtlas'
@@ -59,6 +60,7 @@ export default function App() {
 
   return (
     <>
+      <Analytics />
       <audio ref={audioRef} src="/music.mp3" loop preload="auto" />
 
       <Canvas
